@@ -39,3 +39,9 @@ Cada decisión no bloqueante adoptada durante el proyecto se documenta aquí con
 - **Motivo:** `geopandas`, `pyogrio` y `shapely>=2` publican ruedas binarias estables para Python 3.12 en Windows, evitando fallos de compilación C/GDAL.
 - **Impacto:** Instalación determinista en segundos y ejecución limpia de `pytest`.
 - **Cómo revertirlo:** Recrear `.venv` con cualquier versión de Python 3.11+ que disponga de binarios GDAL/pyogrio.
+
+## SUP-07 · Conciliación Distrital Tabular (`7,134`) vs. Intersección Poligonal (`7,104`) y Precisión `10^-6` en Ríos
+- **Supuesto:** En `distritos.geojson` se publican los conteos `tot_iiee`, `exp_100m`, `exp_250m` y `exp_500m` agrupados por el atributo oficial `adm3_pcode` de los `7,134` colegios (cuya suma departamental reconcilia exactamente `7,134`, `470`, `1,426` y `2,807`), conservando además `tot_iiee_poly` (`7,104`), `exp_250m_poly` (`1,421`) y `pct_exp` originales del `Spatial Join` de ArcGIS para paridad cartográfica exacta con el PDF (`Chilete 66.67 %`, `Llacanora 60.00 %`, `Pomahuaca 56.92 %`). Asimismo, `rios.geojson` se exporta con `COORDINATE_PRECISION=6` (`~0.11 m`) en vez de `5` (`~1.1 m`).
+- **Motivo:** `pytest` detectó dos hechos empíricos: (1) `30` colegios fronterizos con `adm1_pcode = 'PE06'` y `adm3_pcode` válido caen a pocos metros fuera del borde generalizado OCHA al hacer `Spatial Join (INTERSECT)`; y (2) dos quebradas sub-métricas (`way/1239547299` de `0.98 m` y `way/1249304338` de `0.65 m`) colapsaban a `LINESTRING EMPTY` al redondear a 5 decimales.
+- **Impacto:** `0` geometrías vacías en las `4,689` vías fluviales y reconciliación matemática exacta tanto a nivel departamental (`7,134 / 1,426 / 470`) como en la coropleta distrital.
+- **Cómo revertirlo:** Usar `tot_iiee_poly` / `exp_250m_poly` si se prefiere conteo estrictamente geométrico sobre polígonos OCHA sin borde elástico.
