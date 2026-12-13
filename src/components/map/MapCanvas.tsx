@@ -4,18 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { setWorkerUrl } from 'maplibre-gl';
 import Map, {
   Layer,
-  NavigationControl,
   ScaleControl,
   Source,
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-
-if (typeof window !== 'undefined') {
-  setWorkerUrl('/maplibre-gl-worker.js');
-}
 import type { FeatureCollection, Point } from 'geojson';
-import { Compass, WifiOff } from 'lucide-react';
+import { Compass, LocateFixed, Minus, Plus, WifiOff } from 'lucide-react';
 import { CAJAMARCA_VIEWPORT } from '@/config/constants';
 import {
   BASEMAP_ATTRIBUTIONS,
@@ -37,6 +32,19 @@ import type {
 } from '@/types/gis';
 import type { CitizenReport } from '@/types/reports';
 import type { LayerVisibilityState } from './MapLegend';
+
+if (typeof window !== 'undefined') {
+  setWorkerUrl('/maplibre-gl-worker.js');
+}
+
+interface HoveredSchoolPreview {
+  x: number;
+  y: number;
+  name: string;
+  nivel: string;
+  distRioM: number;
+  exposicion: SchoolProperties['exposicion'];
+}
 
 interface MapCanvasProps {
   basemap: BasemapId;
@@ -78,6 +86,8 @@ export function MapCanvas({
     lat: CAJAMARCA_VIEWPORT.latitude,
     lon: CAJAMARCA_VIEWPORT.longitude,
   });
+  const [hoveredSchool, setHoveredSchool] = useState<HoveredSchoolPreview | null>(null);
+  const [interactiveHover, setInteractiveHover] = useState(false);
   const [tileError, setTileError] = useState(false);
 
   const mapStyle = useMemo(() => getBasemapStyle(basemap), [basemap]);
@@ -91,7 +101,7 @@ export function MapCanvas({
     map.easeTo({
       pitch: is3D ? 56 : 0,
       bearing: is3D ? -14 : 0,
-      duration: prefersReduced ? 0 : 750,
+      duration: prefersReduced ? 0 : 700,
     });
   }, [is3D]);
 
@@ -114,16 +124,16 @@ export function MapCanvas({
           [maxLon, maxLat],
         ],
         {
-          padding: { top: 110, bottom: 90, left: 340, right: 380 },
+          padding: { top: 100, bottom: 90, left: 360, right: 390 },
           maxZoom: 15.5,
-          duration: prefersReduced ? 0 : 900,
+          duration: prefersReduced ? 0 : 850,
         },
       );
     } else {
       map.flyTo({
         center: [selectedSchool.lon, selectedSchool.lat],
         zoom: Math.max(map.getZoom(), 13.8),
-        duration: prefersReduced ? 0 : 850,
+        duration: prefersReduced ? 0 : 800,
       });
     }
   }, [selectedSchool, activeEvacuation]);
@@ -179,6 +189,30 @@ export function MapCanvas({
     };
   }, [reports]);
 
+  const handleMouseMove = useCallback((e: MapLayerMouseEvent) => {
+    setCursorCoords({ lat: e.lngLat.lat, lon: e.lngLat.lng });
+    const f = e.features?.[0];
+    if (!f) {
+      setInteractiveHover(false);
+      setHoveredSchool(null);
+      return;
+    }
+    setInteractiveHover(true);
+    if (f.layer.id === 'schools-points' && f.properties) {
+      const p = f.properties as Record<string, unknown>;
+      setHoveredSchool({
+        x: e.point.x,
+        y: e.point.y,
+        name: String(p.name || `Local Educativo #${String(p.id ?? '')}`),
+        nivel: String(p.nivel ?? 'Primaria'),
+        distRioM: Number(p.dist_rio_m ?? 0),
+        exposicion: (p.exposicion as SchoolProperties['exposicion']) ?? 'bajo',
+      });
+    } else {
+      setHoveredSchool(null);
+    }
+  }, []);
+
   const handleClick = useCallback(
     (evt: MapLayerMouseEvent) => {
       if (pickingReportLocation) {
@@ -206,6 +240,7 @@ export function MapCanvas({
 
       if (feature.layer.id === 'schools-points' && feature.properties) {
         const p = feature.properties as Record<string, unknown>;
+        setHoveredSchool(null);
         onSelectSchool({
           id: String(p.id ?? ''),
           name: String(p.name ?? ''),
@@ -228,8 +263,22 @@ export function MapCanvas({
     [onPickMapCoordinates, onSelectSchool, pickingReportLocation],
   );
 
+  const handleZoomIn = () => mapRef.current?.getMap().zoomIn({ duration: 250 });
+  const handleZoomOut = () => mapRef.current?.getMap().zoomOut({ duration: 250 });
+  const handleResetView = () => {
+    mapRef.current?.getMap().flyTo({
+      center: [CAJAMARCA_VIEWPORT.longitude, CAJAMARCA_VIEWPORT.latitude],
+      zoom: CAJAMARCA_VIEWPORT.zoom,
+      pitch: is3D ? 56 : 0,
+      bearing: is3D ? -14 : 0,
+      duration: 750,
+    });
+  };
+
+  const mapCursor = pickingReportLocation ? 'crosshair' : interactiveHover ? 'pointer' : 'grab';
+
   return (
-    <div className="no-print relative h-screen w-screen overflow-hidden bg-slate-950">
+    <div className="no-print fixed inset-0 h-screen w-screen overflow-hidden bg-[#0a0d12]">
       <Map
         ref={mapRef}
         initialViewState={{
@@ -242,10 +291,12 @@ export function MapCanvas({
         mapStyle={mapStyle}
         attributionControl={false}
         interactiveLayerIds={['schools-clusters', 'schools-points']}
-        cursor={pickingReportLocation ? 'crosshair' : 'grab'}
+        cursor={mapCursor}
         terrain={is3D ? { source: 'aws-terrarium', exaggeration: 1.35 } : undefined}
-        onMouseMove={(e) => {
-          setCursorCoords({ lat: e.lngLat.lat, lon: e.lngLat.lng });
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => {
+          setHoveredSchool(null);
+          setInteractiveHover(false);
         }}
         onClick={handleClick}
         onError={() => setTileError(true)}
@@ -265,8 +316,8 @@ export function MapCanvas({
             type="hillshade"
             source="aws-terrarium"
             paint={{
-              'hillshade-exaggeration': basemap === 'topo' ? 0.45 : 0.25,
-              'hillshade-shadow-color': '#020617',
+              'hillshade-exaggeration': basemap === 'topo' ? 0.42 : 0.24,
+              'hillshade-shadow-color': '#090c10',
             }}
           />
         )}
@@ -283,16 +334,15 @@ export function MapCanvas({
                   ['get', 'pct_exp'],
                   ...DISTRICT_CHOROPLETH_STOPS.flat(),
                 ],
-                'fill-opacity': basemap === 'satellite' ? 0.28 : 0.44,
+                'fill-opacity': basemap === 'satellite' ? 0.22 : 0.3,
               }}
             />
             <Layer
               id="districts-line"
               type="line"
               paint={{
-                'line-color': basemap === 'topo' ? '#475569' : '#64748b',
-                'line-width': 0.8,
-                'line-opacity': 0.7,
+                'line-color': basemap === 'topo' ? '#64748b' : 'rgba(255, 255, 255, 0.14)',
+                'line-width': 0.75,
               }}
             />
           </Source>
@@ -309,12 +359,12 @@ export function MapCanvas({
                   'match',
                   ['get', 'dist_m'],
                   100,
-                  '#ef4444',
+                  '#f43f5e',
                   250,
-                  '#f97316',
+                  '#fb923c',
                   '#38bdf8',
                 ],
-                'fill-opacity': 0.24,
+                'fill-opacity': 0.2,
               }}
             />
           </Source>
@@ -329,8 +379,8 @@ export function MapCanvas({
               filter={['!=', ['get', 'waterway'], 'river']}
               paint={{
                 'line-color': '#38bdf8',
-                'line-width': ['interpolate', ['linear'], ['zoom'], 9.5, 0.6, 14, 1.8],
-                'line-opacity': 0.65,
+                'line-width': ['interpolate', ['linear'], ['zoom'], 9.5, 0.6, 14, 1.6],
+                'line-opacity': 0.55,
               }}
             />
             <Layer
@@ -338,9 +388,9 @@ export function MapCanvas({
               type="line"
               filter={['==', ['get', 'waterway'], 'river']}
               paint={{
-                'line-color': '#06b6d4',
-                'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.2, 13, 3.2],
-                'line-opacity': 0.92,
+                'line-color': '#22d3ee',
+                'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.1, 13, 2.8],
+                'line-opacity': 0.85,
               }}
             />
           </Source>
@@ -351,13 +401,13 @@ export function MapCanvas({
             <Layer
               id="safe-zones-points"
               type="circle"
-              minzoom={10.5}
+              minzoom={10.8}
               paint={{
-                'circle-radius': ['interpolate', ['linear'], ['zoom'], 10.5, 3, 15, 6.5],
+                'circle-radius': ['interpolate', ['linear'], ['zoom'], 10.8, 2.8, 15, 6],
                 'circle-color': '#10b981',
-                'circle-stroke-width': 1.2,
-                'circle-stroke-color': '#022c22',
-                'circle-opacity': 0.85,
+                'circle-stroke-width': 1,
+                'circle-stroke-color': '#052e16',
+                'circle-opacity': 0.82,
               }}
             />
           </Source>
@@ -372,6 +422,7 @@ export function MapCanvas({
             clusterMaxZoom={11}
             clusterRadius={44}
           >
+            {/* Unified sober graphite clusters so red is reserved strictly for real <=100m risk */}
             <Layer
               id="schools-clusters"
               type="circle"
@@ -380,16 +431,15 @@ export function MapCanvas({
                 'circle-color': [
                   'step',
                   ['get', 'point_count'],
-                  '#0284c7',
-                  40,
-                  '#d97706',
+                  'rgba(20, 27, 38, 0.9)',
+                  50,
+                  'rgba(24, 34, 48, 0.92)',
                   150,
-                  '#dc2626',
+                  'rgba(28, 41, 58, 0.95)',
                 ],
-                'circle-radius': ['step', ['get', 'point_count'], 15, 40, 20, 150, 26],
-                'circle-stroke-width': 2,
-                'circle-stroke-color': 'rgba(248, 250, 252, 0.75)',
-                'circle-opacity': 0.9,
+                'circle-radius': ['step', ['get', 'point_count'], 14, 50, 18, 150, 23],
+                'circle-stroke-width': 1.5,
+                'circle-stroke-color': 'rgba(125, 211, 252, 0.55)',
               }}
             />
             <Layer
@@ -401,7 +451,7 @@ export function MapCanvas({
                 'text-size': 11,
               }}
               paint={{
-                'text-color': '#ffffff',
+                'text-color': '#f4f4f5',
               }}
             />
             <Layer
@@ -423,23 +473,28 @@ export function MapCanvas({
                 'circle-radius': [
                   'case',
                   ['==', ['get', 'id'], selectedSchool?.id ?? ''],
-                  9,
+                  8.5,
                   ['<=', ['get', 'dist_rio_m'], floodThresholdM],
-                  5.8,
-                  3.8,
+                  5.4,
+                  3.5,
                 ],
                 'circle-stroke-width': [
                   'case',
                   ['==', ['get', 'id'], selectedSchool?.id ?? ''],
-                  2.8,
-                  1.1,
+                  2.5,
+                  1,
                 ],
-                'circle-stroke-color': '#f8fafc',
+                'circle-stroke-color': [
+                  'case',
+                  ['==', ['get', 'id'], selectedSchool?.id ?? ''],
+                  '#ffffff',
+                  'rgba(10, 13, 18, 0.75)',
+                ],
                 'circle-opacity': [
                   'case',
                   ['<=', ['get', 'dist_rio_m'], floodThresholdM],
-                  0.98,
-                  0.45,
+                  0.96,
+                  0.42,
                 ],
               }}
             />
@@ -454,7 +509,7 @@ export function MapCanvas({
               paint={{
                 'line-color': ['case', ['get', 'unsafe'], '#f59e0b', '#10b981'],
                 'line-width': 8,
-                'line-opacity': 0.28,
+                'line-opacity': 0.24,
               }}
             />
             <Layer
@@ -462,8 +517,8 @@ export function MapCanvas({
               type="line"
               paint={{
                 'line-color': ['case', ['get', 'unsafe'], '#fbbf24', '#34d399'],
-                'line-width': 3.6,
-                'line-dasharray': [2, 1.4],
+                'line-width': 3.4,
+                'line-dasharray': [2, 1.3],
               }}
             />
           </Source>
@@ -474,10 +529,10 @@ export function MapCanvas({
             id="target-zone-halo"
             type="circle"
             paint={{
-              'circle-radius': 13,
+              'circle-radius': 12,
               'circle-color': '#10b981',
-              'circle-opacity': 0.3,
-              'circle-stroke-width': 2.2,
+              'circle-opacity': 0.28,
+              'circle-stroke-width': 2,
               'circle-stroke-color': '#ecfdf5',
             }}
           />
@@ -489,57 +544,110 @@ export function MapCanvas({
               id="reports-points"
               type="circle"
               paint={{
-                'circle-radius': 7,
+                'circle-radius': 6.5,
                 'circle-color': [
                   'match',
                   ['get', 'severity'],
                   'critica',
-                  '#e11d48',
+                  '#f43f5e',
                   'alta',
-                  '#f97316',
+                  '#fb923c',
                   '#eab308',
                 ],
-                'circle-stroke-width': 2,
+                'circle-stroke-width': 1.8,
                 'circle-stroke-color': '#ffffff',
               }}
             />
           </Source>
         )}
 
-        <ScaleControl position="bottom-left" maxWidth={120} unit="metric" />
-        <NavigationControl position="bottom-right" showCompass showZoom visualizePitch />
+        <ScaleControl position="bottom-left" maxWidth={100} unit="metric" />
       </Map>
+
+      {/* Live Map Hover Tooltip */}
+      {hoveredSchool && !pickingReportLocation && (
+        <div
+          style={{
+            transform: `translate(${Math.min(hoveredSchool.x + 14, 1100)}px, ${Math.max(hoveredSchool.y - 38, 72)}px)`,
+          }}
+          className="glass-island pointer-events-none fixed top-0 left-0 z-20 hidden max-w-[260px] rounded-xl px-2.5 py-1.5 text-[11px] text-zinc-100 md:block"
+        >
+          <p className="truncate font-medium">{hoveredSchool.name}</p>
+          <p className="font-mono-num text-[10px] text-zinc-400">
+            {hoveredSchool.nivel} · {hoveredSchool.distRioM} m al cauce
+          </p>
+        </div>
+      )}
 
       {tileError && (
         <div
           role="status"
-          className="pointer-events-none absolute top-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-amber-500/50 bg-slate-950/90 px-3.5 py-1.5 text-xs text-amber-200 shadow-lg"
+          className="glass-island pointer-events-none fixed bottom-14 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] text-amber-200"
         >
           <WifiOff className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-          Teselas base externas con conexión limitada — capas vectoriales SIG locales activas
+          Mapa base sin red — capas vectoriales SIG locales activas
         </div>
       )}
 
-      {/* Mandatory Cartographic Footer: North Indicator + Cursor Coordinates + Provider Attributions */}
-      <div className="pointer-events-none absolute right-14 bottom-2 left-36 z-10 hidden items-center justify-between gap-3 text-[11px] text-slate-300 md:flex">
-        <div className="pointer-events-auto flex items-center gap-2 rounded-md border border-slate-700/60 bg-slate-950/85 px-2.5 py-1 backdrop-blur-sm tabular-nums">
-          <Compass className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
+      {/* Bottom-Left Floating Coordinate + Attribution Pill (aligned cleanly beside ScaleControl) */}
+      <div className="pointer-events-none fixed bottom-2.5 left-28 z-10 hidden items-center gap-2 md:flex">
+        <div className="glass-island font-mono-num pointer-events-auto flex items-center gap-2 rounded-xl px-2.5 py-1 text-[11px] text-zinc-300">
+          <Compass className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
           <span>N ↑</span>
-          <span className="text-slate-400" aria-hidden="true">
-            |
+          <span className="text-white/20" aria-hidden="true">
+            ·
           </span>
           <span>
-            Lat {cursorCoords.lat.toFixed(5)}° · Lon {cursorCoords.lon.toFixed(5)}°
+            {cursorCoords.lat.toFixed(4)}°, {cursorCoords.lon.toFixed(4)}°
           </span>
-          <span className="text-slate-400" aria-hidden="true">
-            |
+          <span className="text-white/20" aria-hidden="true">
+            ·
           </span>
-          <span>WGS 84</span>
+          <span className="text-zinc-400">WGS 84</span>
         </div>
 
-        <div className="pointer-events-auto truncate rounded-md border border-slate-700/50 bg-slate-950/80 px-2.5 py-1 text-[10px] text-slate-400 backdrop-blur-sm">
+        <div className="glass-island pointer-events-auto hidden truncate rounded-xl px-2.5 py-1 text-[10px] text-zinc-400 xl:block">
           {BASEMAP_ATTRIBUTIONS[basemap]}
         </div>
+      </div>
+
+      {/* Bottom-Right Minimalist Vertical Zoom Controls (+, -, Reset Cajamarca) */}
+      <div
+        role="group"
+        aria-label="Controles de navegación del mapa"
+        className={`glass-island fixed right-3 bottom-3 z-20 flex flex-col overflow-hidden rounded-xl ${
+          selectedSchool ? 'hidden md:flex' : 'flex'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={handleZoomIn}
+          aria-label="Acercar mapa"
+          title="Acercar (+)"
+          className="flex h-8 w-8 items-center justify-center text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+        <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
+        <button
+          type="button"
+          onClick={handleZoomOut}
+          aria-label="Alejar mapa"
+          title="Alejar (-)"
+          className="flex h-8 w-8 items-center justify-center text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+        >
+          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+        <div className="h-px w-full bg-white/[0.08]" aria-hidden="true" />
+        <button
+          type="button"
+          onClick={handleResetView}
+          aria-label="Centrar región Cajamarca"
+          title="Centrar vista regional"
+          className="flex h-8 w-8 items-center justify-center text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+        >
+          <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

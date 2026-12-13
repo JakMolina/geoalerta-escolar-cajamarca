@@ -14,7 +14,11 @@ import { ReportModal } from '@/components/modals/ReportModal';
 import { EvacuationSheet } from '@/components/print/EvacuationSheet';
 import { ControlSidebar } from '@/components/sidebar/ControlSidebar';
 import { LocalStorageReportRepository } from '@/repositories/reportRepository';
-import { indexRivers, planEvacuation } from '@/services/evacuationEngine';
+import {
+  indexRivers,
+  planEvacuation,
+  walkMinutes as computeWalkMinutes,
+} from '@/services/evacuationEngine';
 import { classifyWeatherAlert } from '@/services/weatherService';
 import type {
   BasemapId,
@@ -98,6 +102,7 @@ export function CommandCenterApp() {
 
   const [selectedSchool, setSelectedSchool] = useState<SchoolProperties | null>(null);
   const [evacuationPlan, setEvacuationPlan] = useState<EvacuationPlanResult | null>(null);
+  const [selectedCandidateIndex, setSelectedCandidateIndex] = useState(0);
   const [routingLoading, setRoutingLoading] = useState(false);
 
   const [reports, setReports] = useState<CitizenReport[]>([]);
@@ -195,10 +200,10 @@ export function CommandCenterApp() {
   const featuredCriticalSchools = useMemo(() => {
     if (schoolList.length === 0) return [];
     const emblematicIds = [
-      'node/5577370448', // Rafael Hoyos Rubio (Cajamarca urbano - ruta FOSSGIS limpia)
-      'node/5577335745', // Inicial San Pedro (Cajamarca - Inicial 2.5 km/h con aviso de cruce)
-      'node/5576708131', // I.E. 16558 (Jaén - cuenca norte)
-      'node/5582786903', // I.E. 821435 (Los Baños del Inca)
+      'node/5577370448',
+      'node/5577335745',
+      'node/5576708131',
+      'node/5582786903',
     ];
     const byId = new Map(schoolList.map((s) => [s.id, s]));
     const picked: SchoolProperties[] = [];
@@ -230,11 +235,13 @@ export function CommandCenterApp() {
   const handleSelectSchool = useCallback((school: SchoolProperties) => {
     setSelectedSchool(school);
     setEvacuationPlan(null);
+    setSelectedCandidateIndex(0);
   }, []);
 
   const handleCloseSchool = useCallback(() => {
     setSelectedSchool(null);
     setEvacuationPlan(null);
+    setSelectedCandidateIndex(0);
   }, []);
 
   const handleCalculateRoute = useCallback(
@@ -248,6 +255,12 @@ export function CommandCenterApp() {
           requestWalkingRouteClient,
         );
         setEvacuationPlan(result);
+        if (result.status !== 'no_candidates') {
+          const bestIdx = result.evaluated.findIndex((e) => e.zone.id === result.best.zone.id);
+          setSelectedCandidateIndex(bestIdx >= 0 ? bestIdx : 0);
+        } else {
+          setSelectedCandidateIndex(0);
+        }
       } finally {
         setRoutingLoading(false);
       }
@@ -294,39 +307,33 @@ export function CommandCenterApp() {
     return classifyWeatherAlert(selectedSchoolRain, selectedSchool.exposicion);
   }, [selectedSchool, selectedSchoolRain]);
 
-  const activeEvacuation =
-    evacuationPlan && evacuationPlan.status !== 'no_candidates' ? evacuationPlan.best : null;
+  const activeEvacuation = useMemo(() => {
+    if (!evacuationPlan || evacuationPlan.status === 'no_candidates') return null;
+    return evacuationPlan.evaluated[selectedCandidateIndex] ?? evacuationPlan.best;
+  }, [evacuationPlan, selectedCandidateIndex]);
+
+  // Synchronize printable A4 sheet with whichever alternative safe zone the user selected
+  const effectivePlanForPrint = useMemo<EvacuationPlanResult | null>(() => {
+    if (
+      !evacuationPlan ||
+      evacuationPlan.status === 'no_candidates' ||
+      !selectedSchool ||
+      !activeEvacuation
+    ) {
+      return evacuationPlan;
+    }
+    return {
+      ...evacuationPlan,
+      status: activeEvacuation.crossesRiver ? 'only_with_river_crossing' : 'ok',
+      best: activeEvacuation,
+      walkMinutes: computeWalkMinutes(activeEvacuation.route.distanceM, selectedSchool.nivel),
+      elevationGainM: Math.round(activeEvacuation.zone.cota_m - selectedSchool.cota_m),
+    };
+  }, [activeEvacuation, evacuationPlan, selectedSchool]);
 
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100">
-      {/* Top Command HUD + Mobile Stacked Simulator Sidebar (zero overlap at 360px) */}
-      <div className="no-print pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col gap-1.5">
-        <TopHudBar
-          basemap={basemap}
-          is3D={is3D}
-          reportsCount={reports.length}
-          onChangeBasemap={setBasemap}
-          onToggle3D={() => setIs3D((prev) => !prev)}
-          onOpenReportModal={() => {
-            if (selectedSchool && !pickedCoords) {
-              setPickedCoords({ lat: selectedSchool.lat, lon: selectedSchool.lon });
-            }
-            setReportModalOpen(true);
-          }}
-          onOpenLimitationsModal={() => setLimitationsOpen(true)}
-        />
-
-        <ControlSidebar
-          schools={schoolList}
-          districts={districtList}
-          floodThresholdM={floodThresholdM}
-          selectedSchoolId={selectedSchool?.id ?? null}
-          onChangeThreshold={setFloodThresholdM}
-          onSelectSchool={handleSelectSchool}
-        />
-      </div>
-
-      {/* Interactive WebGIS Canvas */}
+    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#0a0d12] text-zinc-100">
+      {/* Full-Viewport Interactive WebGIS Canvas (fixed inset-0) */}
       <MapCanvas
         basemap={basemap}
         is3D={is3D}
@@ -345,21 +352,76 @@ export function CommandCenterApp() {
         onPickMapCoordinates={handlePickMapCoordinates}
       />
 
-      {/* Loading & Error Status Banners */}
+      {/* Floating Top Bar + Floating Left 3-Tab Dock (fluid flex stack -> zero overlap on any viewport) */}
+      <div className="no-print pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col gap-2.5">
+        <TopHudBar
+          basemap={basemap}
+          is3D={is3D}
+          reportsCount={reports.length}
+          onChangeBasemap={setBasemap}
+          onToggle3D={() => setIs3D((prev) => !prev)}
+          onOpenReportModal={() => {
+            if (selectedSchool && !pickedCoords) {
+              setPickedCoords({ lat: selectedSchool.lat, lon: selectedSchool.lon });
+            }
+            setReportModalOpen(true);
+          }}
+          onOpenLimitationsModal={() => setLimitationsOpen(true)}
+        />
+
+        <ControlSidebar
+          schools={schoolList}
+          districts={districtList}
+          featuredCriticalSchools={featuredCriticalSchools}
+          floodThresholdM={floodThresholdM}
+          selectedSchoolId={selectedSchool?.id ?? null}
+          onChangeThreshold={setFloodThresholdM}
+          onSelectSchool={handleSelectSchool}
+        />
+      </div>
+
+      {/* Floating Right Establishment Detail Card (rendered exclusively when a school is selected) */}
+      <SchoolInspector
+        school={selectedSchool}
+        featuredCriticalSchools={featuredCriticalSchools}
+        rain={selectedSchoolRain}
+        weatherLoading={weatherLoading}
+        evacuationPlan={evacuationPlan}
+        selectedCandidateIndex={selectedCandidateIndex}
+        routingLoading={routingLoading}
+        onSelectSchool={handleSelectSchool}
+        onSelectCandidateIndex={setSelectedCandidateIndex}
+        onCloseSchool={handleCloseSchool}
+        onCalculateRoute={(school) => {
+          void handleCalculateRoute(school);
+        }}
+        onPrintSheet={() => window.print()}
+      />
+
+      {/* Bottom-Right Collapsible Legend Pill (aligned beside custom vertical + / - / Reset controls) */}
+      <div
+        className={`no-print pointer-events-none fixed right-13 bottom-3 z-20 ${
+          selectedSchool ? 'hidden md:block' : 'block'
+        }`}
+      >
+        <MapLegend visibility={visibility} onToggleLayer={handleToggleLayer} />
+      </div>
+
+      {/* Transient Status Pills */}
       {dataLoading && (
         <div
           role="status"
-          className="no-print pointer-events-none fixed bottom-16 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-500/40 bg-slate-950/90 px-4 py-1.5 text-xs font-medium text-cyan-200 shadow-xl backdrop-blur-md"
+          className="no-print glass-island pointer-events-none fixed bottom-14 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-zinc-200"
         >
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-400" aria-hidden="true" />
-          Cargando capas SIG verificadas de Cajamarca (7,134 II.EE. · 4,689 cauces)...
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" aria-hidden="true" />
+          Cargando cartografía SIG de Cajamarca (7,134 locales)...
         </div>
       )}
 
       {dataError && (
         <div
           role="alert"
-          className="no-print fixed top-24 left-1/2 z-40 flex max-w-md -translate-x-1/2 items-center gap-2 rounded-xl border border-rose-500/60 bg-rose-950/95 px-4 py-3 text-xs text-rose-100 shadow-2xl"
+          className="no-print glass-island fixed top-24 left-1/2 z-40 flex max-w-md -translate-x-1/2 items-center gap-2 rounded-2xl border-rose-500/40 px-4 py-3 text-xs text-rose-100"
         >
           <TriangleAlert className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
           <span>{dataError}</span>
@@ -369,47 +431,22 @@ export function CommandCenterApp() {
       {pickingReportLocation && (
         <div
           role="status"
-          className="no-print fixed top-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-amber-400/60 bg-slate-950/95 px-4 py-2 text-xs font-semibold text-amber-200 shadow-2xl"
+          className="no-print glass-island fixed top-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full px-4 py-2 text-xs font-medium text-amber-200"
         >
           <Crosshair className="h-4 w-4 text-amber-400" aria-hidden="true" />
-          <span>Toque o haga clic en el mapa para fijar la ubicación del reporte</span>
+          <span>Haga clic en el mapa para fijar la ubicación del reporte</span>
           <button
             type="button"
             onClick={() => {
               setPickingReportLocation(false);
               setReportModalOpen(true);
             }}
-            className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-700"
+            className="rounded-lg bg-white/10 px-2.5 py-0.5 text-[11px] text-zinc-200 hover:bg-white/15"
           >
             Cancelar
           </button>
         </div>
       )}
-
-      {/* Right School Inspector & Safe Evacuation Planner */}
-      <SchoolInspector
-        school={selectedSchool}
-        featuredCriticalSchools={featuredCriticalSchools}
-        rain={selectedSchoolRain}
-        weatherLoading={weatherLoading}
-        evacuationPlan={evacuationPlan}
-        routingLoading={routingLoading}
-        onSelectSchool={handleSelectSchool}
-        onCloseSchool={handleCloseSchool}
-        onCalculateRoute={(school) => {
-          void handleCalculateRoute(school);
-        }}
-        onPrintSheet={() => window.print()}
-      />
-
-      {/* Cartographic Legend & Layer Switcher (hidden on small mobile only while bottom inspector is open) */}
-      <div
-        className={`no-print pointer-events-none fixed bottom-12 left-2 z-10 max-w-[calc(100vw-4.5rem)] md:right-14 md:bottom-10 md:left-auto ${
-          selectedSchool ? 'hidden md:block' : 'block'
-        }`}
-      >
-        <MapLegend visibility={visibility} onToggleLayer={handleToggleLayer} />
-      </div>
 
       {/* Modals */}
       <ReportModal
@@ -427,7 +464,7 @@ export function CommandCenterApp() {
       {/* A4 Printable Evacuation Sheet (visible exclusively on @media print) */}
       <EvacuationSheet
         school={selectedSchool}
-        plan={evacuationPlan}
+        plan={effectivePlanForPrint}
         alertLevel={selectedSchoolAlert}
       />
     </main>

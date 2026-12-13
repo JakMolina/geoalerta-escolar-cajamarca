@@ -6,23 +6,22 @@ export const TERRARIUM_DEM_TILES = [
 ] as const;
 
 export const BASEMAP_LABELS: Record<BasemapId, string> = {
-  dark: 'Oscuro Táctico',
+  dark: 'Oscuro Cartográfico',
   satellite: 'Satelital Esri',
   topo: 'Topográfico Claro',
 } as const;
 
 export const BASEMAP_ATTRIBUTIONS: Record<BasemapId, string> = {
-  dark: '© OpenStreetMap contributors · © CARTO · DEM: AWS Terrarium · MINEDU / INEI-IGN / HeiGIT',
-  satellite:
-    '© Esri, Maxar, Earthstar Geographics · © OpenStreetMap · DEM: AWS Terrarium · MINEDU / INEI-IGN',
-  topo: '© OpenStreetMap contributors · © CARTO Positron · DEM: AWS Terrarium · MINEDU / INEI-IGN',
+  dark: '© OpenStreetMap · © CARTO · DEM: AWS Terrarium · MINEDU / INEI-IGN / HeiGIT',
+  satellite: '© Esri, Maxar · © OpenStreetMap · DEM: AWS Terrarium · MINEDU / INEI-IGN',
+  topo: '© OpenStreetMap · © CARTO Positron · DEM: AWS Terrarium · MINEDU / INEI-IGN',
 } as const;
 
 export const EXPOSURE_COLORS = {
-  muy_alto: '#ef4444',
-  alto: '#f97316',
+  muy_alto: '#f43f5e',
+  alto: '#fb923c',
   medio: '#eab308',
-  bajo: '#38bdf8',
+  bajo: '#64748b',
 } as const;
 
 export const EXPOSURE_LABELS = {
@@ -33,11 +32,11 @@ export const EXPOSURE_LABELS = {
 } as const;
 
 export const DISTRICT_CHOROPLETH_STOPS: readonly [number, string][] = [
-  [0, '#0f172a'],
-  [10, '#1e3a5f'],
-  [20, '#9a3412'],
-  [35, '#c2410c'],
-  [50, '#dc2626'],
+  [0, '#111620'],
+  [12, '#1c2536'],
+  [22, '#3d2822'],
+  [35, '#6e2f26'],
+  [50, '#9e2a2b'],
 ] as const;
 
 /**
@@ -69,7 +68,7 @@ export function getBasemapStyle(basemap: BasemapId): string | StyleSpecification
       {
         id: 'background-dark',
         type: 'background',
-        paint: { 'background-color': '#060b14' },
+        paint: { 'background-color': '#0a0d12' },
       },
       {
         id: 'esri-satellite-layer',

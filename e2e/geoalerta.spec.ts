@@ -243,6 +243,7 @@ test.describe('GeoAlerta Escolar Cajamarca — Criterios de Aceptación (AC1–A
     await page.goto('/');
     await waitForSchoolsLoaded(page);
 
+    await page.getByRole('tab', { name: /Colegios/i }).click();
     await page
       .locator('section[aria-label="Colegios prioritarios encontrados"] ul li button')
       .first()
