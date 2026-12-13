@@ -14,8 +14,11 @@ build/
 .env.*
 !.env.example
 
-# Cache & OS
+# Cache, Playwright & OS
 scripts/.cache/
+playwright-report/
+test-results/
+blob-report/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db

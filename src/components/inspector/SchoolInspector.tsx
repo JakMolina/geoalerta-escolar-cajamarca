@@ -75,7 +75,7 @@ export function SchoolInspector({
     return (
       <aside
         aria-label="Panel de inspección y casos críticos sugeridos"
-        className="no-print pointer-events-auto fixed top-16 right-3 z-20 hidden w-88 flex-col gap-2.5 rounded-2xl border border-slate-700/70 bg-slate-950/90 p-3.5 text-slate-100 shadow-2xl backdrop-blur-md lg:flex"
+        className="no-print pointer-events-auto fixed top-24 right-3 z-20 hidden w-88 flex-col gap-2.5 rounded-2xl border border-slate-700/70 bg-slate-950/90 p-3.5 text-slate-100 shadow-2xl backdrop-blur-md lg:flex 2xl:top-16"
       >
         <div className="flex items-center gap-2">
           <Navigation className="h-4 w-4 text-cyan-400" aria-hidden="true" />
@@ -136,7 +136,7 @@ export function SchoolInspector({
       initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="no-print pointer-events-auto fixed right-2 bottom-2 left-2 z-30 flex max-h-[64vh] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/94 text-slate-100 shadow-2xl backdrop-blur-md md:top-16 md:right-3 md:bottom-auto md:left-auto md:max-h-[calc(100vh-84px)] md:w-92"
+      className="no-print pointer-events-auto fixed right-2 bottom-2 left-2 z-30 flex max-h-[64vh] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/94 text-slate-100 shadow-2xl backdrop-blur-md md:top-24 md:right-3 md:bottom-auto md:left-auto md:max-h-[calc(100vh-108px)] md:w-92 2xl:top-16"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2 border-b border-slate-800 px-3.5 py-3">

@@ -226,7 +226,6 @@ export function CommandCenterApp() {
 
   const handleCalculateRoute = useCallback(
     async (school: SchoolProperties) => {
-      if (safeZoneList.length === 0) return;
       setRoutingLoading(true);
       try {
         const result = await planEvacuation(
@@ -287,21 +286,32 @@ export function CommandCenterApp() {
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100">
-      {/* Top Command HUD */}
-      <TopHudBar
-        basemap={basemap}
-        is3D={is3D}
-        reportsCount={reports.length}
-        onChangeBasemap={setBasemap}
-        onToggle3D={() => setIs3D((prev) => !prev)}
-        onOpenReportModal={() => {
-          if (selectedSchool && !pickedCoords) {
-            setPickedCoords({ lat: selectedSchool.lat, lon: selectedSchool.lon });
-          }
-          setReportModalOpen(true);
-        }}
-        onOpenLimitationsModal={() => setLimitationsOpen(true)}
-      />
+      {/* Top Command HUD + Mobile Stacked Simulator Sidebar (zero overlap at 360px) */}
+      <div className="no-print pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col gap-1.5">
+        <TopHudBar
+          basemap={basemap}
+          is3D={is3D}
+          reportsCount={reports.length}
+          onChangeBasemap={setBasemap}
+          onToggle3D={() => setIs3D((prev) => !prev)}
+          onOpenReportModal={() => {
+            if (selectedSchool && !pickedCoords) {
+              setPickedCoords({ lat: selectedSchool.lat, lon: selectedSchool.lon });
+            }
+            setReportModalOpen(true);
+          }}
+          onOpenLimitationsModal={() => setLimitationsOpen(true)}
+        />
+
+        <ControlSidebar
+          schools={schoolList}
+          districts={districtList}
+          floodThresholdM={floodThresholdM}
+          selectedSchoolId={selectedSchool?.id ?? null}
+          onChangeThreshold={setFloodThresholdM}
+          onSelectSchool={handleSelectSchool}
+        />
+      </div>
 
       {/* Interactive WebGIS Canvas */}
       <MapCanvas
@@ -362,16 +372,6 @@ export function CommandCenterApp() {
           </button>
         </div>
       )}
-
-      {/* Left Flood Simulator & Search Sidebar */}
-      <ControlSidebar
-        schools={schoolList}
-        districts={districtList}
-        floodThresholdM={floodThresholdM}
-        selectedSchoolId={selectedSchool?.id ?? null}
-        onChangeThreshold={setFloodThresholdM}
-        onSelectSchool={handleSelectSchool}
-      />
 
       {/* Right School Inspector & Safe Evacuation Planner */}
       <SchoolInspector

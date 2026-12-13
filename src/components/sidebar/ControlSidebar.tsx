@@ -95,7 +95,7 @@ export function ControlSidebar({
   return (
     <aside
       aria-label="Simulador de crecida fluvial y buscador de colegios"
-      className="no-print pointer-events-auto fixed top-[84px] right-2 left-2 z-20 flex max-h-[calc(100vh-96px)] flex-col rounded-2xl border border-slate-700/70 bg-slate-950/90 shadow-2xl backdrop-blur-md sm:top-[88px] md:top-16 md:right-auto md:left-3 md:w-84 xl:top-16"
+      className="no-print pointer-events-auto mx-2 flex max-h-[calc(100vh-168px)] flex-col rounded-2xl border border-slate-700/70 bg-slate-950/92 shadow-2xl backdrop-blur-md md:mx-0 md:ml-3 md:max-h-[calc(100vh-112px)] md:w-84"
     >
       {/* Mobile Accordion Header */}
       <div className="flex items-center justify-between border-b border-slate-800/80 px-3.5 py-2.5">
@@ -189,7 +189,7 @@ export function ControlSidebar({
               >
                 {simulation.affectedSchools.toLocaleString('es-PE')}
               </p>
-              <p className="text-[9px] text-slate-500">
+              <p className="text-[10px] text-slate-300">
                 de {simulation.totalInScope.toLocaleString('es-PE')} en filtro
               </p>
             </div>
@@ -201,7 +201,7 @@ export function ControlSidebar({
               >
                 {simulation.affectedInicial.toLocaleString('es-PE')}
               </p>
-              <p className="text-[9px] text-slate-500">Prioridad evacuación (2.5 km/h)</p>
+              <p className="text-[10px] text-slate-300">Prioridad evacuación (2.5 km/h)</p>
             </div>
           </div>
 

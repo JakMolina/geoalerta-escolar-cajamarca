@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { setWorkerUrl } from 'maplibre-gl';
 import Map, {
   Layer,
   NavigationControl,
@@ -9,6 +10,10 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
+
+if (typeof window !== 'undefined') {
+  setWorkerUrl('/maplibre-gl-worker.js');
+}
 import type { FeatureCollection, Point } from 'geojson';
 import { Compass, WifiOff } from 'lucide-react';
 import { CAJAMARCA_VIEWPORT } from '@/config/constants';
@@ -520,11 +525,15 @@ export function MapCanvas({
         <div className="pointer-events-auto flex items-center gap-2 rounded-md border border-slate-700/60 bg-slate-950/85 px-2.5 py-1 backdrop-blur-sm tabular-nums">
           <Compass className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
           <span>N ↑</span>
-          <span className="text-slate-600">|</span>
+          <span className="text-slate-400" aria-hidden="true">
+            |
+          </span>
           <span>
             Lat {cursorCoords.lat.toFixed(5)}° · Lon {cursorCoords.lon.toFixed(5)}°
           </span>
-          <span className="text-slate-600">|</span>
+          <span className="text-slate-400" aria-hidden="true">
+            |
+          </span>
           <span>WGS 84</span>
         </div>
 

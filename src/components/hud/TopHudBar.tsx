@@ -32,7 +32,7 @@ export function TopHudBar({
   return (
     <header
       aria-label="Barra superior de mando y KPIs regionales"
-      className="no-print pointer-events-auto fixed top-0 right-0 left-0 z-30 border-b border-slate-800/80 bg-slate-950/88 px-2.5 py-2 backdrop-blur-md md:px-4"
+      className="no-print pointer-events-auto relative w-full border-b border-slate-800/80 bg-slate-950/88 px-2.5 py-2 backdrop-blur-md md:px-4"
     >
       <div className="mx-auto flex max-w-[1920px] flex-wrap items-center justify-between gap-2">
         {/* Brand Identity */}
@@ -140,6 +140,7 @@ export function TopHudBar({
           <button
             type="button"
             onClick={onOpenReportModal}
+            aria-label="Reportar incidencia en campo"
             className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-950/60 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-900/70 focus-visible:outline-2 focus-visible:outline-amber-400"
           >
             <Megaphone className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
