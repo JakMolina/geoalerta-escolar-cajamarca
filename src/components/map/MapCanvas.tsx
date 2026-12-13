@@ -108,7 +108,11 @@ export function MapCanvas({
           [minLon, minLat],
           [maxLon, maxLat],
         ],
-        { padding: { top: 110, bottom: 90, left: 340, right: 380 }, maxZoom: 15.5, duration: prefersReduced ? 0 : 900 },
+        {
+          padding: { top: 110, bottom: 90, left: 340, right: 380 },
+          maxZoom: 15.5,
+          duration: prefersReduced ? 0 : 900,
+        },
       );
     } else {
       map.flyTo({
@@ -173,10 +177,7 @@ export function MapCanvas({
   const handleClick = useCallback(
     (evt: MapLayerMouseEvent) => {
       if (pickingReportLocation) {
-        onPickMapCoordinates(
-          Number(evt.lngLat.lat.toFixed(5)),
-          Number(evt.lngLat.lng.toFixed(5)),
-        );
+        onPickMapCoordinates(Number(evt.lngLat.lat.toFixed(5)), Number(evt.lngLat.lng.toFixed(5)));
         return;
       }
 
@@ -188,7 +189,10 @@ export function MapCanvas({
         if (!map) return;
         const coords = (feature.geometry as Point).coordinates;
         map.easeTo({
-          center: [coords[0] ?? CAJAMARCA_VIEWPORT.longitude, coords[1] ?? CAJAMARCA_VIEWPORT.latitude],
+          center: [
+            coords[0] ?? CAJAMARCA_VIEWPORT.longitude,
+            coords[1] ?? CAJAMARCA_VIEWPORT.latitude,
+          ],
           zoom: Math.min(map.getZoom() + 2.2, 14.5),
           duration: 500,
         });

@@ -3,7 +3,12 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { EMERGENCY_CONTACTS, EVACUATION_PROTOCOL_STEPS } from '@/config/constants';
 import { SAFE_ZONE_LABELS, WALKING_SPEED_KMH } from '@/config/evacuation';
-import type { EvacuationPlanResult, ExposureLevel, RouteProviderId, SchoolProperties } from '@/types/gis';
+import type {
+  EvacuationPlanResult,
+  ExposureLevel,
+  RouteProviderId,
+  SchoolProperties,
+} from '@/types/gis';
 import type { WeatherAlertLevel } from '@/types/weather';
 import { buildGoogleMapsWalkingUrl } from '@/utils/googleMapsUrl';
 
@@ -136,13 +141,12 @@ export function EvacuationSheet({
             <div className="flex-1 space-y-1 text-[10.5px]">
               <p>
                 <span className="font-semibold text-slate-600">Zona segura destino:</span>{' '}
-                <strong>{plan.best.zone.name}</strong> (
-                {SAFE_ZONE_LABELS[plan.best.zone.category]})
+                <strong>{plan.best.zone.name}</strong> ({SAFE_ZONE_LABELS[plan.best.zone.category]})
               </p>
               <p className="tabular-nums">
-                <span className="font-semibold text-slate-600">Seguridad del destino:</span>{' '}
-                Retiro del cauce <strong>{plan.best.zone.dist_rio_m} m</strong> (regla ≥250 m) ·
-                Cota <strong>{plan.best.zone.cota_m} m s.n.m.</strong> (ganancia{' '}
+                <span className="font-semibold text-slate-600">Seguridad del destino:</span> Retiro
+                del cauce <strong>{plan.best.zone.dist_rio_m} m</strong> (regla ≥250 m) · Cota{' '}
+                <strong>{plan.best.zone.cota_m} m s.n.m.</strong> (ganancia{' '}
                 <strong>+{plan.elevationGainM} m</strong>, regla ≥+5 m)
               </p>
               <p className="tabular-nums">
@@ -222,7 +226,10 @@ export function EvacuationSheet({
           </h2>
           <ul className="mt-1.5 space-y-1 text-[10px]">
             {EMERGENCY_CONTACTS.map((contact) => (
-              <li key={contact.institution} className="border-b border-slate-200 pb-1 last:border-0">
+              <li
+                key={contact.institution}
+                className="border-b border-slate-200 pb-1 last:border-0"
+              >
                 <div className="flex items-baseline justify-between gap-1">
                   <strong className="text-slate-900">{contact.institution}</strong>
                   <span className="shrink-0 font-extrabold text-slate-950 tabular-nums">

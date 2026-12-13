@@ -26,7 +26,7 @@ export function MapLegend({ visibility, onToggleLayer }: MapLegendProps) {
   return (
     <aside
       aria-label="Leyenda cartográfica y control de capas"
-      className="no-print pointer-events-auto w-64 rounded-xl border border-slate-700/60 bg-slate-950/90 text-xs text-slate-100 shadow-2xl backdrop-blur-md"
+      className="no-print pointer-events-auto w-60 max-w-full rounded-xl border border-slate-700/60 bg-slate-950/90 text-xs text-slate-100 shadow-2xl backdrop-blur-md"
     >
       <button
         type="button"

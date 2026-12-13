@@ -1,20 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  ChevronDown,
-  ChevronUp,
-  Filter,
-  Search,
-  SlidersHorizontal,
-  Waves,
-  X,
-} from 'lucide-react';
-import {
-  extractGeoHierarchy,
-  filterSchools,
-  simulateFloodImpact,
-} from '@/services/floodSimulator';
+import { ChevronDown, ChevronUp, Filter, Search, SlidersHorizontal, Waves, X } from 'lucide-react';
+import { extractGeoHierarchy, filterSchools, simulateFloodImpact } from '@/services/floodSimulator';
 import type {
   DistrictProperties,
   FloodBufferThresholdM,
@@ -62,10 +50,7 @@ export function ControlSidebar({
   const [level, setLevel] = useState<SchoolLevel | 'ALL'>('ALL');
   const [onlyExposed, setOnlyExposed] = useState(true);
 
-  const { provinces, districtOptions } = useMemo(
-    () => extractGeoHierarchy(districts),
-    [districts],
-  );
+  const { provinces, districtOptions } = useMemo(() => extractGeoHierarchy(districts), [districts]);
 
   const visibleDistrictOptions = useMemo(
     () =>
@@ -195,10 +180,7 @@ export function ControlSidebar({
           </div>
 
           {/* Live Simulated Counters (AC2: <300ms pure memory filter) */}
-          <div
-            aria-live="polite"
-            className="mt-3 grid grid-cols-2 gap-2 text-center tabular-nums"
-          >
+          <div aria-live="polite" className="mt-3 grid grid-cols-2 gap-2 text-center tabular-nums">
             <div className="rounded-lg border border-orange-500/30 bg-slate-950/80 p-2">
               <p className="text-[10px] text-slate-400">Colegios expuestos</p>
               <p

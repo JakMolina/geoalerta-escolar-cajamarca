@@ -136,11 +136,7 @@ export async function fetchRainBatch(
     const item = list[idx];
     if (!dist || !item) continue;
     const parsed = OpenMeteoItemSchema.parse(item);
-    out[dist.adm3_pcode] = summarizeRain(
-      parsed.hourly.time,
-      parsed.hourly.precipitation,
-      nowUnixS,
-    );
+    out[dist.adm3_pcode] = summarizeRain(parsed.hourly.time, parsed.hourly.precipitation, nowUnixS);
   }
   return out;
 }

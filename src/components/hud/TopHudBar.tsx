@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  AlertTriangle,
-  Box,
-  Info,
-  Layers,
-  Megaphone,
-  Radio,
-  ShieldAlert,
-} from 'lucide-react';
+import { AlertTriangle, Box, Info, Layers, Megaphone, Radio, ShieldAlert } from 'lucide-react';
 import { BASELINE_KPIS } from '@/config/constants';
 import type { BasemapId } from '@/types/gis';
 
@@ -88,11 +80,7 @@ export function TopHudBar({
             value={`${BASELINE_KPIS.veryHighRiskSchools100m} (${BASELINE_KPIS.veryHighRiskInicial100m} Inicial)`}
             tone="red"
           />
-          <KpiPill
-            label="Distritos"
-            value={String(BASELINE_KPIS.totalDistricts)}
-            tone="neutral"
-          />
+          <KpiPill label="Distritos" value={String(BASELINE_KPIS.totalDistricts)} tone="neutral" />
           <KpiPill
             label="Menores RP100"
             value={BASELINE_KPIS.rp100ChildrenExposed.toLocaleString('es-PE')}
@@ -108,7 +96,10 @@ export function TopHudBar({
             aria-label="Selector de mapa base"
             className="flex items-center rounded-lg border border-slate-800 bg-slate-900/90 p-0.5"
           >
-            <Layers className="mx-1.5 hidden h-3.5 w-3.5 text-slate-400 sm:block" aria-hidden="true" />
+            <Layers
+              className="mx-1.5 hidden h-3.5 w-3.5 text-slate-400 sm:block"
+              aria-hidden="true"
+            />
             {BASEMAP_OPTIONS.map((opt) => {
               const active = basemap === opt.id;
               return (

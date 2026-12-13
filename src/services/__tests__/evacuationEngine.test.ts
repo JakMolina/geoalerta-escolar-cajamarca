@@ -6,12 +6,7 @@ import {
   rankCandidates,
   walkMinutes,
 } from '@/services/evacuationEngine';
-import type {
-  RiverCollection,
-  SafeZoneProperties,
-  SchoolProperties,
-  WalkRoute,
-} from '@/types/gis';
+import type { RiverCollection, SafeZoneProperties, SchoolProperties, WalkRoute } from '@/types/gis';
 
 const mockSchool: SchoolProperties = {
   id: 'node/100',

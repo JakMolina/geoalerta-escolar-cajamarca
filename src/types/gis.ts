@@ -1,16 +1,18 @@
-import type { Feature, FeatureCollection, LineString, MultiLineString, MultiPolygon, Point, Polygon } from 'geojson';
+import type {
+  Feature,
+  FeatureCollection,
+  LineString,
+  MultiLineString,
+  MultiPolygon,
+  Point,
+  Polygon,
+} from 'geojson';
 
 export type SchoolLevel = 'Inicial' | 'Primaria' | 'Secundaria' | 'Otro';
 export type ExposureLevel = 'muy_alto' | 'alto' | 'medio' | 'bajo';
 
 export type SafeZoneCategory =
-  | 'park'
-  | 'pitch'
-  | 'stadium'
-  | 'sports_centre'
-  | 'community_centre'
-  | 'square'
-  | 'colegio_seguro';
+  'park' | 'pitch' | 'stadium' | 'sports_centre' | 'community_centre' | 'square' | 'colegio_seguro';
 
 export type BasemapId = 'dark' | 'satellite' | 'topo';
 export type FloodBufferThresholdM = 100 | 250 | 500;

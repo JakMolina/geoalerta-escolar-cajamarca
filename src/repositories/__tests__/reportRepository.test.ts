@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  LocalStorageReportRepository,
-  type MinimalStorage,
-} from '../reportRepository';
+import { LocalStorageReportRepository, type MinimalStorage } from '../reportRepository';
 
 function createMemoryStorage(): MinimalStorage {
   const store = new Map<string, string>();

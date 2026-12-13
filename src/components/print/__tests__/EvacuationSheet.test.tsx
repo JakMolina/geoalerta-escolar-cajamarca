@@ -78,7 +78,9 @@ describe('EvacuationSheet printable A4 component (F5 & AC4)', () => {
     expect(screen.getByText(/I\.E\.I\. 042 Los Sauces/i)).toBeInTheDocument();
     expect(screen.getByText(/Plaza Principal de Llacanora/i)).toBeInTheDocument();
     expect(screen.getByText(/Sin datos meteorológicos/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/RUTA REFERENCIAL EN LÍNEA RECTA/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/RUTA REFERENCIAL EN LÍNEA RECTA/i).length).toBeGreaterThanOrEqual(
+      1,
+    );
     expect(screen.getByText(/ALERTA CRÍTICA DE CRUCE DE CAUCE/i)).toBeInTheDocument();
     expect(screen.getByText(/\(076\) 600040/)).toBeInTheDocument();
     expect(screen.getByText(/115/)).toBeInTheDocument();
