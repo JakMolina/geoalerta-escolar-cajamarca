@@ -31,10 +31,12 @@ import type {
   SchoolProperties,
 } from '@/types/gis';
 import type { CitizenReport } from '@/types/reports';
+import { registerEsriSatelliteProtocol } from '@/utils/esriTileProtocol';
 import type { LayerVisibilityState } from './MapLegend';
 
 if (typeof window !== 'undefined') {
   setWorkerUrl('/maplibre-gl-worker.js');
+  registerEsriSatelliteProtocol();
 }
 
 interface HoveredSchoolPreview {
@@ -289,6 +291,7 @@ export function MapCanvas({
           bearing: 0,
         }}
         mapStyle={mapStyle}
+        maxZoom={19}
         attributionControl={false}
         interactiveLayerIds={['schools-clusters', 'schools-points']}
         cursor={mapCursor}
@@ -306,7 +309,7 @@ export function MapCanvas({
           type="raster-dem"
           tiles={[...TERRARIUM_DEM_TILES]}
           tileSize={256}
-          maxzoom={13}
+          maxzoom={14}
           encoding="terrarium"
         />
 

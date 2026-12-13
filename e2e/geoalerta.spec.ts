@@ -336,5 +336,19 @@ test.describe('GeoAlerta Escolar Cajamarca — Criterios de Aceptación (AC1–A
     await expect(
       page.locator('section[aria-label="Resultado de zona segura y ruta recomendada"]'),
     ).toBeVisible({ timeout: 15_000 });
+
+    // Verify Satellite + 3D close-up zoom over Celendín ("inicial Belen") loads without tile errors
+    await page.getByRole('button', { name: 'Satélite', exact: true }).click();
+    await page.getByRole('button', { name: /^3D/i }).click();
+    await searchInput.fill('inicial Belen');
+    await page
+      .locator('section[aria-label="Colegios prioritarios encontrados"] ul li button')
+      .first()
+      .click();
+    const zoomInBtn = page.getByRole('button', { name: 'Acercar mapa' });
+    for (let i = 0; i < 4; i += 1) {
+      await zoomInBtn.click();
+    }
+    await expect(page.getByText(/Mapa base sin red/i)).toBeHidden();
   });
 });

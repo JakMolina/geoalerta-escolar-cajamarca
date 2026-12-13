@@ -56,11 +56,9 @@ export function getBasemapStyle(basemap: BasemapId): string | StyleSpecification
     sources: {
       'esri-satellite': {
         type: 'raster',
-        tiles: [
-          'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        ],
+        tiles: ['esri-sat://{z}/{y}/{x}'],
         tileSize: 256,
-        maxzoom: 18,
+        maxzoom: 17,
         attribution: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics',
       },
     },
@@ -74,7 +72,10 @@ export function getBasemapStyle(basemap: BasemapId): string | StyleSpecification
         id: 'esri-satellite-layer',
         type: 'raster',
         source: 'esri-satellite',
-        paint: { 'raster-opacity': 0.92 },
+        paint: {
+          'raster-opacity': 0.94,
+          'raster-resampling': 'linear',
+        },
       },
     ],
   };
