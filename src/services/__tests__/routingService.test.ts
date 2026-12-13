@@ -82,4 +82,25 @@ describe('routingService multi-provider fallback chain', () => {
     expect(route.distanceM).toBeLessThan(500);
     expect(route.durationS).toBe(0);
   });
+
+  it('rejects physically impossible rural road-snapping stubs (<0.85x straight distance) in favor of straight reference route', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          routes: [
+            {
+              geometry: { type: 'LineString', coordinates: [from, to] },
+              distance: 16,
+              duration: 12,
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const route = await getWalkingRoute(from, to, { fetchFn: mockFetch });
+    expect(route.provider).toBe('straight');
+    expect(route.distanceM).toBeGreaterThan(300);
+  });
 });

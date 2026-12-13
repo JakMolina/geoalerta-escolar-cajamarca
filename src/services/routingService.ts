@@ -137,8 +137,9 @@ export async function getWalkingRoute(
   for (const runProvider of providers) {
     try {
       const route = await runProvider();
+      const minPhysical = straightM * 0.85;
       const maxAllowed = Math.max(straightM * EVACUATION_RULES.maxDetourRatio, 120);
-      if (route.distanceM <= maxAllowed) {
+      if (route.distanceM >= minPhysical && route.distanceM <= maxAllowed) {
         return route;
       }
     } catch {

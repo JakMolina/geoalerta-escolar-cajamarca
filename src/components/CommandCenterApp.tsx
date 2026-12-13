@@ -194,8 +194,21 @@ export function CommandCenterApp() {
 
   const featuredCriticalSchools = useMemo(() => {
     if (schoolList.length === 0) return [];
-    const seenDistricts = new Set<string>();
+    const emblematicIds = [
+      'node/5577370448', // Rafael Hoyos Rubio (Cajamarca urbano - ruta FOSSGIS limpia)
+      'node/5577335745', // Inicial San Pedro (Cajamarca - Inicial 2.5 km/h con aviso de cruce)
+      'node/5576708131', // I.E. 16558 (Jaén - cuenca norte)
+      'node/5582786903', // I.E. 821435 (Los Baños del Inca)
+    ];
+    const byId = new Map(schoolList.map((s) => [s.id, s]));
     const picked: SchoolProperties[] = [];
+    for (const id of emblematicIds) {
+      const found = byId.get(id);
+      if (found) picked.push(found);
+    }
+    if (picked.length >= 4) return picked;
+
+    const seenDistricts = new Set(picked.map((p) => p.adm3_pcode));
     const candidates = schoolList
       .filter((s) => s.name.trim().length > 3 && s.dist_rio_m >= 15 && s.dist_rio_m <= 95)
       .sort((a, b) => a.dist_rio_m - b.dist_rio_m);
