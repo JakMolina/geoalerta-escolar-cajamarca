@@ -12,9 +12,9 @@
 | Tipado estático estricto | `npm run typecheck` (`tsc --noEmit`) | 0 errores (`strict`, sin `any`) | **0 errores** | ✅ |
 | Linter React 19 / Next 16 | `npm run lint` (`eslint src e2e`) | 0 errores / 0 warnings | **0 errores, 0 warnings** | ✅ |
 | Formato de código | `npm run format:check` (`prettier`) | 100% conforme | **100% conforme** | ✅ |
-| Pruebas unitarias | `npm run test` (`vitest run`) | Motor, clima, ruteo, KPIs, ficha, reportes | **9 archivos / 24 tests aprobados** | ✅ |
+| Pruebas unitarias | `npm run test` (`vitest run`) | Motor, clima, ruteo, KPIs, ficha, reportes | **10 archivos / 27 tests aprobados** | ✅ |
 | Integridad de datos SIG | `.venv\Scripts\pytest -v` | CRS 4326, 0 vacíos, 0 nulos, KPIs, ≤15 MB | **9 / 9 tests aprobados (4.95 s)** | ✅ |
-| E2E Escritorio + Móvil 360 px | `npm run test:e2e` (`playwright test`) | AC1–AC6 + fallos + APIs en vivo | **11 / 11 tests ejecutados aprobados (22.2 s)** | ✅ |
+| E2E Escritorio + Móvil 360 px | `npm run test:e2e` (`playwright test`) | AC1–AC6 + fallos + APIs en vivo | **12 ejecuciones (6 escenarios × 2 proyectos): 11 aprobadas + 1 omitida intencionalmente en móvil** | ✅ |
 | Build de producción | `npm run build` (`next build`) | Compilación limpia | **Exitoso (1.22 s compile + 2.1 s TS)** | ✅ |
 | Lighthouse Móvil — Performance | `npx lighthouse@13.8.0` (`next start`) | **≥ 80** | **83 / 100** (`FCP 0.9 s`, `TBT 50 ms`, `CLS 0`) | ✅ |
 | Lighthouse Móvil — Accesibilidad | `npx lighthouse@13.8.0` (`next start`) | **≥ 90** | **96 / 100** | ✅ |
@@ -57,12 +57,15 @@ Comando ejecutado: `npm run test`
 | `src/config/__tests__/constants.test.ts` | 3 | KPIs base, 5 contactos oficiales verificados de Cajamarca y protocolo de 5 pasos. |
 | `src/config/__tests__/mapStyles.test.ts` | 2 | Estilos MapLibre (Oscuro, Satélite, Topo), teselas Terrarium DEM y atribuciones. |
 | `src/services/__tests__/evacuationEngine.test.ts` | 4 | Filtro de 3 reglas (`≥250 m`, `Δcota ≥ +5 m`, `≤3 km`), intersección con cauce (`lineIntersect` + `bbox`), elección en misma margen, alerta `only_with_river_crossing` y velocidades por nivel sin `NaN`. |
-| `src/services/__tests__/routingService.test.ts` | 3 | Cascada HeiGIT ORS → FOSSGIS con `User-Agent` explícito → fallback geodésico `'straight'` y descarte de rodeos `> 3×`. |
+| `src/services/__tests__/routingService.test.ts` | 4 | Cascada HeiGIT ORS → FOSSGIS con `User-Agent` explícito → fallback geodésico `'straight'` y descarte de rodeos `> 3×`. |
 | `src/services/__tests__/weatherService.test.ts` | 3 | Agregación horaria `72 h` / `24 h` / `48 h`, lotes de 32 distritos, clasificador heurístico y regla de seguridad (`null` → `'sin_datos'`, nunca `'normal'`). |
 | `src/services/__tests__/floodSimulator.test.ts` | 3 | Conteo exacto sobre los 7,134 colegios reales (`470`/`158` a 100 m, `1,426` a 250 m, `2,807` a 500 m) en **~15 ms** (`< 300 ms`) y búsqueda sin tildes. |
 | `src/components/print/__tests__/EvacuationSheet.test.tsx` | 2 | Renderizado A4 `@media print`, URL Google Maps `travelmode=walking`, SVG QR, teléfonos verificados y avisos críticos de ruta referencial / cruce fluvial. |
 | `src/repositories/__tests__/reportRepository.test.ts` | 2 | Validación Zod de coordenadas dentro de Cajamarca, comentario `5..280` caracteres, alta/listado/borrado sobre `ReportRepository`. |
 | `src/components/__tests__/LimitationsAndInspector.test.tsx` | 2 | Honestidad técnica visible (índice heurístico vs. modelo hidráulico, DEM ~30–90 m, vacíos viales OSM, RP100 4,522) y degradación `"Sin datos meteorológicos"`. |
+| `src/utils/__tests__/esriTileProtocol.test.ts` | 2 | Protocolo de teselas satelitales Esri (overzoom z17 GPU + fallback a tesela padre) para eliminar huecos grises sin datos. |
+
+*Total actualizado (2026-12-16): `10` suites / `27` pruebas unitarias aprobadas.*
 
 ---
 

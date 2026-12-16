@@ -20,6 +20,22 @@ Proyecto integrador de **Sistemas de Información Geográfica (SIG)** y **Gesti�
 
 ---
 
+## Capturas de la Aplicación
+
+| Vista regional (simulador de crecida y KPIs reconciliados) | Ruta de evacuación hacia zona segura |
+| :---: | :---: |
+| ![Mapa regional con simulador de crecida](docs/img/01-mapa-regional.png) | ![Ruta de evacuación peatonal y ficha del colegio](docs/img/02-mapa-ruta-evacuacion.png) |
+
+| Vista 3D satelital (Esri + AWS Terrarium DEM) | Ficha A4 imprimible con QR y teléfonos verificados |
+| :---: | :---: |
+| ![Vista 3D satelital](docs/img/03-mapa-3d-satelite.png) | ![Ficha A4 imprimible de evacuación](docs/img/04-ficha-a4.png) |
+
+<p align="center">
+  <img src="docs/img/05-movil-360.png" alt="Vista móvil 360 px con ficha operativa del colegio" width="260" />
+</p>
+
+---
+
 ## Instalación y Arranque Rápido (5 comandos)
 
 Requisitos previos: **Node.js ≥ 24** y **npm ≥ 11** (las capas GeoJSON optimizadas ya vienen precalculadas en `public/data/`).
@@ -45,8 +61,8 @@ Abre `http://localhost:3000` en el navegador. *(En desarrollo interactivo puedes
 | `npm run start` | Sirve el build de producción localmente (ideal para Plan B sin internet). |
 | `npm run lint` | Ejecuta ESLint 10 sobre `src/` y `e2e/`. |
 | `npm run typecheck` | Verifica tipado estricto TypeScript 6 (`strict: true`, cero `any`). |
-| `npm run test` | Ejecuta las 9 suites / 24 pruebas unitarias en Vitest. |
-| `npm run test:e2e` | Ejecuta las 12 pruebas E2E de Playwright (`desktop-chromium` + `mobile-360` + fallos). |
+| `npm run test` | Ejecuta las 10 suites / 27 pruebas unitarias en Vitest. |
+| `npm run test:e2e` | Ejecuta los 6 escenarios E2E de Playwright en 2 proyectos (`desktop-chromium` + `mobile-360`, 12 ejecuciones; la integración en vivo se omite en móvil por rate-limit de FOSSGIS). |
 | `npm run format:check` | Verifica formato con Prettier en `src/`, `e2e/` y `playwright.config.ts`. |
 | `.\iniciar-demo-local.ps1` | Lanzador de respaldo (Plan B de aula) en un clic sobre `http://localhost:3000`. |
 
@@ -114,3 +130,9 @@ npx vercel --prod
 ```
 
 Si falla el internet del aula el día de la exposición, ejecuta `.\iniciar-demo-local.ps1`: las 5 capas vectoriales SIG y las rutas peatonales FOSSGIS de los colegios emblemáticos (`public/data/demo_routes.json`) funcionan **100% en local**.
+
+---
+
+## Licencia
+
+Distribuido bajo licencia [MIT](LICENSE) © 2026 JakMolina.
