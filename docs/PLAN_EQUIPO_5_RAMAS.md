@@ -62,7 +62,7 @@ git push -u origin feat/safe-corridor-routing
 
 ---
 
-### INTEGRANTE 2 — Seguridad Física de Ruta (Corredor Ribereño y Bloqueo por Incidentes)
+### INTEGRANTE 2 — Jose Seguridad Física de Ruta (Corredor Ribereño y Bloqueo por Incidentes)
 * **Rama:** `feat/safe-corridor-routing`
 * **Archivos exclusivos:**
   * `src/services/routeSafetyValidator.ts` *(nuevo)*
@@ -78,7 +78,7 @@ git push -u origin feat/safe-corridor-routing
 
 ---
 
-### INTEGRANTE 3 — Ciberseguridad, Cabeceras HTTP (CSP), Rate-Limiting y Geocerca de API
+### INTEGRANTE 3 — Nikoll Ciberseguridad, Cabeceras HTTP (CSP), Rate-Limiting y Geocerca de API
 * **Rama:** `feat/security-hardening-ratelimit`
 * **Archivos exclusivos:**
   * `next.config.ts`
@@ -98,7 +98,7 @@ git push -u origin feat/safe-corridor-routing
 
 ---
 
-### INTEGRANTE 4 — Persistencia Multiusuario Segura (`Supabase`, Moderación y Expiración TTL)
+### INTEGRANTE 4 — Anderson Persistencia Multiusuario Segura (`Supabase`, Moderación y Expiración TTL)
 * **Rama:** `feat/supabase-realtime-reports`
 * **Archivos exclusivos:**
   * `supabase/migrations/001_citizen_reports.sql` *(nuevo)*
@@ -115,7 +115,7 @@ git push -u origin feat/safe-corridor-routing
 
 ---
 
-### INTEGRANTE 5 — Calibración Hidrometeorológica Altitudinal (SENAMHI) y PWA Offline Rural
+### INTEGRANTE 5 — Takeshi Calibración Hidrometeorológica Altitudinal (SENAMHI) y PWA Offline Rural
 * **Rama:** `feat/pwa-offline-climate-calibration`
 * **Archivos exclusivos:**
   * `src/config/thresholds.ts`
